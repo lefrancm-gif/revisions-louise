@@ -192,6 +192,23 @@ function englishWeek(index) {
 
 const weeks=Array.from({length:36},(_,i)=>buildWeek(i));
 
+const starts=[
+ {title:"Masculin et féminin",skill:"Former le féminin des noms et accorder les adjectifs",intro:"Écris seulement le mot demandé. Observe le déterminant pour repérer le genre.",hint:"On ajoute souvent un e au féminin. Parfois la fin change : sportif devient sportive. Certains noms comme élève gardent la même forme.",questions:[
+ q("Une amie. Écris le nom au masculin.","ami"),q("Un voisin. Écris le nom au féminin.","voisine"),q("Un chanteur. Écris le nom au féminin.","chanteuse"),q("Complète avec l’adjectif accordé : une fille (sportif).","sportive"),q("Complète avec l’adjectif accordé : un garçon (heureuse).","heureux"),q("Quel est le genre du groupe nominal « une élève » ?","Féminin","select",["Masculin","Féminin"])]},
+ {title:"Déterminants et pronoms",skill:"Distinguer les possessifs et les démonstratifs",intro:"Observe le groupe entre guillemets. Un déterminant accompagne un nom. Un pronom peut remplacer un groupe nominal.",hint:"Mon cahier : mon est un déterminant possessif. Le mien est un pronom possessif. Ce cahier : ce est un déterminant démonstratif. Celui-ci est un pronom démonstratif.",questions:[
+ q("« Mon » stylo est bleu. Quelle est la classe de « mon » ?","Déterminant possessif","select",["Déterminant possessif","Pronom possessif"]),
+ q("Ton stylo est bleu. « Le mien » est noir. Quelle est la classe de « le mien » ?","Pronom possessif","select",["Déterminant possessif","Pronom possessif"]),
+ q("« Cette » règle est longue. Quelle est la classe de « cette » ?","Déterminant démonstratif","select",["Pronom démonstratif","Déterminant démonstratif"]),
+ q("De ces règles, je choisis « celle-ci ». Quelle est la classe de « celle-ci » ?","Pronom démonstratif","select",["Pronom démonstratif","Déterminant démonstratif"]),
+ q("Remplace « tes crayons » par un pronom possessif : Mes crayons sont rangés. ___ sont sur la table.","les tiens"),
+ q("Complète avec ce, cet, cette ou ces : ___ arbre est grand.","cet")]}
+];
+const startCategories=[["gender","Grammaire · masculin et féminin","¶",""],["determiners","Grammaire · déterminants et pronoms","¶",""]];
+weeks[0].work.push(...starts);
+weeks[0].memo[0][4].push(starts[0].hint,starts[1].hint);
+function weekCategories(week){return week===0?categories.concat(startCategories):categories;}
+
+
 const storageKey = 'theophile-cm2-v1';
 const pages = {home:'Ma semaine', memo:'Fiches mémo', work:'Exercices', parent:'Suivi parental'};
 const screen = document.querySelector('#screen');
@@ -220,7 +237,7 @@ function matches(question,value){
  }
  return normalize(value)===normalize(question.answer);
 }
-function itemKey(index,week=state.week){return week+':'+categories[index][0];}
+function itemKey(index,week=state.week){return week+':'+weekCategories(week)[index][0];}
 function record(index,week=state.week){return state.records[itemKey(index,week)] || {answers:[],draft:[],submitted:false,review:{},attempts:0};}
 function outcome(index,week=state.week){
  const r=record(index,week);
@@ -244,14 +261,16 @@ function weekbar(){
 }
 function tile(icon,style){return '<span aria-hidden="true" class="tile-icon '+style+'">'+icon+'</span>';}
 function progress(){
- const count=categories.filter((_,i)=>record(i).submitted).length;
- return '<div class="progress"><strong>'+count+' sur '+categories.length+' rendus</strong><progress aria-label="Exercices rendus" max="'+categories.length+'" value="'+count+'"></progress></div>';
+ const count=weekCategories(state.week).filter((_,i)=>record(i).submitted).length;
+ return '<div class="progress"><strong>'+count+' sur '+weekCategories(state.week).length+' rendus</strong><progress aria-label="Exercices rendus" max="'+weekCategories(state.week).length+'" value="'+count+'"></progress></div>';
 }
 function memoCards(week){
  return '<div class="cards">'+week.memo.map(([subject,title,icon,style],i)=>'<button class="card" data-go="memo" data-index="'+i+'">'+tile(icon,style)+'<h3>'+subject+'</h3><p>'+title+'</p></button>').join('')+'</div>';
 }
 function rows(week){
- return '<div class="rows">'+categories.map(([,label,icon,style],i)=>'<button class="row" data-go="work" data-index="'+i+'">'+tile(icon,style)+'<span><strong>'+label+'</strong><small>'+week.work[i].title+'</small></span>'+tag(outcome(i))+'</button>').join('')+'</div>';
+ const entries=weekCategories(state.week).map((category,index)=>({category,index}));
+ if(state.week===0) entries.unshift(...entries.splice(categories.length));
+ return '<div class="rows">'+entries.map(({category:[,label,icon,style],index:i})=>'<button class="row" data-go="work" data-index="'+i+'">'+tile(icon,style)+'<span><strong>'+label+'</strong><small>'+week.work[i].title+'</small></span>'+tag(outcome(i))+'</button>').join('')+'</div>';
 }
 function heading(title,description=''){return '<h1 tabindex="-1">'+title+'</h1>'+(description?'<p class="muted">'+description+'</p>':'');}
 function audioButton(){return 'speechSynthesis' in window?'<button type="button" class="outline" id="listen">Écouter</button>':'';}
@@ -271,17 +290,17 @@ function exercisePage(week){
  if(active===null)return heading('Exercices','Choisis un exercice et reprends-le quand tu veux.')+progress()+rows(week);
  const exercise=week.work[active], r=record(active);
  const feedback=r.submitted?'<div class="feedback" role="status"><strong>Dernier envoi · '+outcome(active)+'</strong><ul>'+exercise.questions.map((q,j)=>'<li>'+esc(q.label)+' '+(q.kind==='manual'?'Réponse enregistrée pour la relecture.':matches(q,r.answers[j]||'')?'Bonne réponse.':'Réponse attendue : '+esc(format(q.answer))+'</li>')).map(x=>x.endsWith('</li>')?x:x+'</li>').join('')+'</ul></div>':'';
- return '<article class="panel">'+tile(categories[active][2],categories[active][3])+'<p>'+categories[active][1]+'</p>'+heading(exercise.title)+(exercise.intro?'<p>'+esc(exercise.intro)+'</p>':'')+(exercise.passage?'<div class="passage"'+(exercise.lang?' lang="'+exercise.lang+'"':'')+'>'+esc(exercise.passage)+'</div>':'')+'<div class="actions">'+audioButton()+'</div>'+(exercise.model?'<details class="hint"><summary>Voir ou masquer le mot modèle</summary><strong>'+esc(exercise.model)+'</strong></details>':'')+(exercise.hint?'<details class="hint"><summary>Un indice</summary>'+esc(exercise.hint)+'</details>':'')+'<form id="exercise">'+exercise.questions.map((q,j)=>'<label class="question">'+esc(q.label)+input(q,j,r.draft[j]??r.answers[j])+'</label>').join('')+'<div class="actions"><button class="primary">Rendre mes réponses</button><button type="button" class="outline" data-go="work">Tous les exercices</button></div></form>'+feedback+'</article>';
+ return '<article class="panel">'+tile(weekCategories(state.week)[active][2],weekCategories(state.week)[active][3])+'<p>'+weekCategories(state.week)[active][1]+'</p>'+heading(exercise.title)+(exercise.intro?'<p>'+esc(exercise.intro)+'</p>':'')+(exercise.passage?'<div class="passage"'+(exercise.lang?' lang="'+exercise.lang+'"':'')+'>'+esc(exercise.passage)+'</div>':'')+'<div class="actions">'+audioButton()+'</div>'+(exercise.model?'<details class="hint"><summary>Voir ou masquer le mot modèle</summary><strong>'+esc(exercise.model)+'</strong></details>':'')+(exercise.hint?'<details class="hint"><summary>Un indice</summary>'+esc(exercise.hint)+'</details>':'')+'<form id="exercise">'+exercise.questions.map((q,j)=>'<label class="question">'+esc(q.label)+input(q,j,r.draft[j]??r.answers[j])+'</label>').join('')+'<div class="actions"><button class="primary">Rendre mes réponses</button><button type="button" class="outline" data-go="work">Tous les exercices</button></div></form>'+feedback+'</article>';
 }
 function parentPage(week){
- const needs=categories.map((_,i)=>i).filter(i=>outcome(i)==='À retravailler');
- const pending=categories.map((_,i)=>i).filter(i=>record(i).submitted&&week.work[i].questions.some((q,j)=>q.kind==='manual'&&!record(i).review[j]));
- const done=categories.filter((_,i)=>record(i).submitted).length;
+ const needs=weekCategories(state.week).map((_,i)=>i).filter(i=>outcome(i)==='À retravailler');
+ const pending=weekCategories(state.week).map((_,i)=>i).filter(i=>record(i).submitted&&week.work[i].questions.some((q,j)=>q.kind==='manual'&&!record(i).review[j]));
+ const done=weekCategories(state.week).filter((_,i)=>record(i).submitted).length;
  return heading('Suivi parental','Consultez le dernier rendu et les compétences à reprendre.')+
  '<section class="panel"><h2>Semaine '+(state.week+1)+'</h2>'+progress()+'<p>'+needs.length+' à retravailler · '+pending.length+' avec une réponse à relire</p>'+
  (needs.length?'<ul>'+needs.map(i=>'<li>'+esc(week.work[i].skill)+'</li>').join('')+'</ul>':'')+'</section>'+
  '<section class="panel"><h2>Les réponses de Théophile</h2>'+(!done?'<p>Les réponses apparaissent ici après l’envoi d’un exercice.</p>':'')+
- categories.map(([,label],i)=>{
+ weekCategories(state.week).map(([,label],i)=>{
  const r=record(i), exercise=week.work[i], status=outcome(i);
  return '<details class="hint" '+(active===i?'open':'')+'><summary>'+esc(label)+' '+tag(status)+'</summary><p><strong>Compétence</strong> · '+esc(exercise.skill)+'</p>'+
  (r.submitted?'<p>'+r.attempts+' rendu'+(r.attempts>1?'s':'')+' · '+new Date(r.updated).toLocaleString('fr-FR')+'</p>'+exercise.questions.map((q,j)=>{
