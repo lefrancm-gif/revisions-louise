@@ -6,7 +6,7 @@ function printableExam() {
   const folder = './pdf/geo-croissance-demographique';
   return `
     <section class="card" id="croissance-demographique-a-imprimer">
-      <h2>La croissance démographique et ses effets</h2>
+      <h2><a href="./geographie-louise.html">La croissance démographique et ses effets</a></h2>
       <p>Examen blanc à imprimer · 40 min · sur 20</p>
       <p>Définitions, QCM, deux planisphères et deux réponses rédigées.</p>
       <div class="actions">
