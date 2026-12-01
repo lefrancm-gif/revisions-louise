@@ -1,4 +1,4 @@
-const CACHE='louise-static-v2.8';
+const CACHE='louise-static-v2.9';
 const ASSETS=['./maths-relatifs.js','./geo-week.js','./english-exam-2.js','./geography-exam2.js','./spanish.js?v=2.4','./journal.js?v=2.5','./maths.js?v=2.2','./geometry.js?v=2.2','./geography.js?v=2.2','./exam-plan.js?v=2.2','./figures.js?v=2.2','./','./index.html','./styles.css?v=2.2','./app.js?v=2.8','./core.js?v=2.2','./data.js?v=2.2','./english.js?v=2.2','./catalog.js?v=2.2','./planning.js?v=2.2','./views-v2.js?v=2.5','./sync.js?v=2.2','./config.js?v=2.2','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('louise-static-')&&k!==CACHE).map(k=>caches.delete(k))))));
