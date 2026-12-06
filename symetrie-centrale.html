@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symétrie centrale en 5e · Atelier de Louise</title>
+  <meta name="description" content="Trois séances de symétrie centrale à imprimer et un quiz interactif.">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=2.2">
+  <style>
+    .symetrie { width: min(100%, 53rem); margin: auto; padding: 1.25rem 1rem 2rem; }
+    .symetrie .card { margin-block: 1rem; }
+    .symetrie .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .symetrie button, .symetrie .button { min-height: 44px; }
+    .symetrie #reponses { display: grid; gap: .55rem; margin-block: 1rem; }
+    .symetrie .answer { font-size: 1rem; text-align: left; }
+    .symetrie .answer:disabled { opacity: 1; cursor: default; }
+    .symetrie #explication:not(:empty) { padding: .8rem 1rem; margin: .75rem 0; border-left: 4px solid var(--purple); background: #f0f1fc; }
+    .symetrie #quiz { scroll-margin-block: 1rem; }
+  </style>
+</head>
+<body>
+  <main class="symetrie">
+    <p><a href="./index.html#home">Retour à l’atelier de Louise</a></p>
+    <h1>Symétrie centrale en 5e</h1>
+    <p>Semaine du 7 au 13 décembre 2026</p>
+    <div class="actions">
+      <a class="button" href="#quiz">Faire le quiz sur tablette</a>
+      <a class="button secondary" href="./pdf/symetrie-centrale-5e/sujets.pdf">Imprimer les trois séances (PDF)</a>
+    </div>
+
+    <section class="card" aria-labelledby="seances-titre">
+      <h2 id="seances-titre">Les trois séances</h2>
+      <p>Prends un crayon, une règle graduée et un compas.</p>
+      <ul>
+        <li><strong>Lundi 7 décembre, 20 min</strong> — Construire les symétriques de points et d’un segment.</li>
+        <li><strong>Mercredi 9 décembre, 20 min</strong> — Reproduire un trapèze par demi-tour sur un quadrillage.</li>
+        <li><strong>Vendredi 11 décembre, 20 min</strong> — Construire l’image d’un cercle et repérer des axes et des centres.</li>
+      </ul>
+      <div class="actions">
+        <a class="button secondary" href="./pdf/symetrie-centrale-5e/sujets.docx" download>Sujets Word</a>
+        <a class="button secondary" href="./pdf/symetrie-centrale-5e/corrige.pdf">Corrigé PDF</a>
+        <a class="button secondary" href="./pdf/symetrie-centrale-5e/corrige.docx" download>Corrigé Word</a>
+      </div>
+    </section>
+
+    <section class="card" id="quiz" aria-labelledby="quiz-titre">
+      <h2 id="quiz-titre">Quiz sur la symétrie centrale</h2>
+      <p>8 questions, environ 5 minutes. Choisis une réponse pour voir l’explication.</p>
+      <noscript><p>Active JavaScript dans ton navigateur pour faire le quiz.</p></noscript>
+      <p id="avancement"></p>
+      <h3 id="question" tabindex="-1"></h3>
+      <div id="reponses" role="group" aria-labelledby="question"></div>
+      <p id="explication" role="status" tabindex="-1"></p>
+      <div class="actions">
+        <button id="suivante" type="button" hidden>Question suivante</button>
+        <button id="rejouer" type="button" hidden>Recommencer</button>
+      </div>
+    </section>
+
+    <p><a href="https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A">Programme officiel de 5e, BO du 5 mars 2026</a></p>
+  </main>
+  <script type="module" src="./symetrie-centrale.js"></script>
+</body>
+</html>
